@@ -12,9 +12,10 @@ namespace CoffeeShop
 
             bool running = true;
 
+            // Головне меню програми
             while (running)
             {
-                Console.WriteLine("=== КАВ'ЯРНЯ ===");
+                Console.WriteLine("=== Кав'ярня ===");
                 Console.WriteLine("1 — Довідка");
                 Console.WriteLine("2 — Таблиця вартості напою");
                 Console.WriteLine("3 — Таблиця продажів");
@@ -31,7 +32,7 @@ namespace CoffeeShop
                         break;
 
                     case "2":
-                        Console.WriteLine("Поки не зроблено.");
+                        ShowPriceTable();
                         break;
 
                     case "3":
@@ -50,14 +51,12 @@ namespace CoffeeShop
 
                 if (running)
                 {
-                    Console.WriteLine("\nНатисніть будь-яку клавішу...");
-                    Console.ReadKey(true);
-                    Console.Clear();
+                    Pause();
                 }
             }
         }
 
-        // Довідка про застосунок
+        // Довідка про програму
         static void ShowAbout()
         {
             Console.WriteLine("Тема №30 — Кав'ярня");
@@ -76,6 +75,33 @@ namespace CoffeeShop
 
             Console.WriteLine("\nПідсумкова величина:");
             Console.WriteLine("Маржинальність кожної позиції та топ продажів.");
+        }
+
+        // Табулювання вартості напою
+        static void ShowPriceTable()
+        {
+            double from = 0.1;
+            double to = 0.5;
+            double step = 0.05;
+            double price = 200;
+
+            Console.WriteLine("Таблиця вартості напою");
+            Console.WriteLine($"{"Об'єм, л",12}{"Ціна, грн",15}");
+            Console.WriteLine(new string('-', 27));
+
+            for (double x = from; x <= to + 1e-9; x += step)
+            {
+                double y = x * price;
+                Console.WriteLine($"{x,12:F2}{y,15:F2}");
+            }
+        }
+
+        // Пауза та очищення екрана
+        static void Pause()
+        {
+            Console.WriteLine("\nНатисніть будь-яку клавішу...");
+            Console.ReadKey(true);
+            Console.Clear();
         }
     }
 }
