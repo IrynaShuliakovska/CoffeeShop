@@ -360,6 +360,17 @@ namespace CoffeeShop
                 Console.WriteLine($"{ids[i],4} {names[i],-20} {volumes[i],7:F1} {prices[i],10:F2} {costs[i],10:F2} {sales[i],8} {mark,5} {categories[i],5}");
             }
             Console.WriteLine($"Записів: {count}.");
+            Console.WriteLine("Маржинальність позицій:");
+            for (int i = 0; i < count; i++)
+            {
+                if (prices[i] == 0)
+                    Console.WriteLine($"{names[i]}: не визначена (ціна 0)");
+                else
+                    Console.WriteLine($"{names[i]}: {CalculateMargin(prices[i], costs[i]):F2}%");
+            }
+            int top = FindTopSales(sales, count);
+            if (top >= 0)
+                Console.WriteLine($"Топ продажів: {names[top]} — {sales[top]} шт.");
         }
         static void FillSamples()
         {
@@ -374,6 +385,21 @@ namespace CoffeeShop
             StoreDrink("Американо", 150, 50, 18, 15, true, 1);
             StoreDrink("Какао", 250, 70, 28, 12, true, 2);
             StoreDrink("Чай", 300, 40, 10, 10, true, 3);
+        }
+        // Маржинальність у відсотках від ціни.
+        static double CalculateMargin(double price, double cost)
+        {
+            return price > 0 ? (price - cost) / price * 100 : 0;
+        }
+
+        // Повертає індекс лідера або -1 для порожнього масиву.
+        static int FindTopSales(int[] values, int count)
+        {
+            if (count == 0) return -1;
+            int best = 0;
+            for (int i = 1; i < count; i++)
+                if (values[i] > values[best]) best = i;
+            return best;
         }
     }
 }
