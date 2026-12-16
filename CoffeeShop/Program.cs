@@ -70,15 +70,8 @@ namespace CoffeeShop
         static void ShowPriceTable()
         {
             double from = 0.1, to = 0.5;
-            Console.Write("Введіть крок об'єму (наприклад, 0,05): ");
-            string input = (Console.ReadLine() ?? "").Replace(',', '.');
-            if (!double.TryParse(input, NumberStyles.Float,
-                CultureInfo.InvariantCulture, out double step)
-                || double.IsNaN(step) || step < 0.001 || step > 0.05)
-            {
-                Console.WriteLine("Помилка! Крок має бути від 0,001 до 0,05.");
-                return;
-            }
+            double step = ReadDouble("Введіть крок об'єму (0,001–0,05): ",
+                0.001, 0.05);
             PrintPriceTable(from, to, step);
         }
 
@@ -103,20 +96,8 @@ namespace CoffeeShop
 
         static void ShowSalesTable()
         {
-            Console.Write("Введіть кількість напоїв (1-10): ");
-            if (!int.TryParse(Console.ReadLine(), out int rows)
-                || rows < 1 || rows > 10)
-            {
-                Console.WriteLine("Помилка! Введіть число від 1 до 10.");
-                return;
-            }
-            Console.Write("Введіть кількість днів (1-7): ");
-            if (!int.TryParse(Console.ReadLine(), out int cols)
-                || cols < 1 || cols > 7)
-            {
-                Console.WriteLine("Помилка! Введіть число від 1 до 7.");
-                return;
-            }
+            int rows = ReadInt("Введіть кількість напоїв (1-10): ", 1, 10);
+            int cols = ReadInt("Введіть кількість днів (1-7): ", 1, 7);
             PrintSalesTable(rows, cols);
         }
 
@@ -151,6 +132,37 @@ namespace CoffeeShop
             for (int col = 0; col < cols; col++)
                 Console.Write($"{totals[col],9}");
             Console.WriteLine($"{grandTotal,9}");
+        }
+
+        // Повторює введення, поки число не буде допустимим
+        static double ReadDouble(string prompt, double min, double max)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string input = (Console.ReadLine() ?? "").Replace(',', '.');
+                if (!double.TryParse(input, NumberStyles.Float,
+                    CultureInfo.InvariantCulture, out double value)
+                    || double.IsNaN(value))
+                    Console.WriteLine("Помилка! Введіть число.");
+                else if (value < min || value > max)
+                    Console.WriteLine($"Помилка! Межі: {min}–{max}.");
+                else return value;
+            }
+        }
+
+        // Читання цілого числа в заданих межах
+        static int ReadInt(string prompt, int min, int max)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                if (!int.TryParse(Console.ReadLine(), out int value))
+                    Console.WriteLine("Помилка! Введіть ціле число.");
+                else if (value < min || value > max)
+                    Console.WriteLine($"Помилка! Межі: {min}–{max}.");
+                else return value;
+            }
         }
     }
 }
