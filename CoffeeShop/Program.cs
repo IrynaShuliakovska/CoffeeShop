@@ -69,7 +69,7 @@ namespace CoffeeShop
 
         static void ShowPriceTable()
         {
-            double from = 0.1, to = 0.5, price = 200;
+            double from = 0.1, to = 0.5;
             Console.Write("Введіть крок об'єму (наприклад, 0,05): ");
             string input = (Console.ReadLine() ?? "").Replace(',', '.');
             if (!double.TryParse(input, NumberStyles.Float,
@@ -79,12 +79,24 @@ namespace CoffeeShop
                 Console.WriteLine("Помилка! Крок має бути від 0,001 до 0,05.");
                 return;
             }
+            PrintPriceTable(from, to, step);
+        }
+
+        // Обчислення без виведення на екран
+        static double CalculateCost(double volume, double price)
+        {
+            return volume * price;
+        }
+
+        // Табулювання за трьома параметрами
+        static void PrintPriceTable(double from, double to, double step)
+        {
             Console.WriteLine("\nТаблиця вартості напою");
             Console.WriteLine($"{"Об'єм, л",12}{"Ціна, грн",15}");
             Console.WriteLine(new string('-', 27));
             for (double x = from; x <= to + 1e-9; x += step)
             {
-                double y = x * price;
+                double y = CalculateCost(x, 200);
                 Console.WriteLine($"{x,12:F3}{y,15:F2}");
             }
         }
