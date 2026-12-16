@@ -10,6 +10,8 @@ namespace CoffeeShop
         {
             Console.OutputEncoding = Encoding.UTF8;
             Console.InputEncoding = Encoding.UTF8;
+            double[] values = new double[100];
+            int count = 0;
             bool running = true;
             while (running)
             {
@@ -19,8 +21,21 @@ namespace CoffeeShop
                 switch (choice)
                 {
                     case "1": ShowAbout(); break;
-                    case "2": ShowPriceTable(); break;
-                    case "3": ShowSalesTable(); break;
+                    case "2":
+                        double step = ReadDouble("Введіть крок об'єму (0,001–0,05): ", 0.001, 0.05);
+                        PrintPriceTable(0.1, 0.5, step);
+                        break;
+                    case "3":
+                        int rows = ReadInt("Введіть кількість напоїв (1-10): ", 1, 10);
+                        int cols = ReadInt("Введіть кількість днів (1-7): ", 1, 7);
+                        PrintSalesTable(rows, cols);
+                        break;
+                    case "4":
+                        double price = ReadDouble("Введіть ціну напою: ", 0, 100000);
+                        AddValue(values, ref count, price);
+                        Console.WriteLine($"Кількість записів: {count}");
+                        break;
+                    case "5": PrintValues(values, count); break;
                     case "0": running = false; break;
                     default: ShowInvalidChoice(); break;
                 }
@@ -35,6 +50,8 @@ namespace CoffeeShop
             Console.WriteLine("1 — Довідка");
             Console.WriteLine("2 — Таблиця вартості напою");
             Console.WriteLine("3 — Таблиця продажів");
+            Console.WriteLine("4 — Додати ціну напою");
+            Console.WriteLine("5 — Показати ціни");
             Console.WriteLine("0 — Вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -67,14 +84,6 @@ namespace CoffeeShop
             Console.Clear();
         }
 
-        static void ShowPriceTable()
-        {
-            double from = 0.1, to = 0.5;
-            double step = ReadDouble("Введіть крок об'єму (0,001–0,05): ",
-                0.001, 0.05);
-            PrintPriceTable(from, to, step);
-        }
-
         // Обчислення без виведення на екран
         static double CalculateCost(double volume, double price)
         {
@@ -92,13 +101,6 @@ namespace CoffeeShop
                 double y = CalculateCost(x, 200);
                 Console.WriteLine($"{x,12:F3}{y,15:F2}");
             }
-        }
-
-        static void ShowSalesTable()
-        {
-            int rows = ReadInt("Введіть кількість напоїв (1-10): ", 1, 10);
-            int cols = ReadInt("Введіть кількість днів (1-7): ", 1, 7);
-            PrintSalesTable(rows, cols);
         }
 
         static void PrintSalesTable(int rows, int cols)
@@ -164,5 +166,30 @@ namespace CoffeeShop
                 else return value;
             }
         }
+        // Масив змінюється, лічильник передається через ref.
+        static void AddValue(double[] values, ref int count, double price)
+        {
+            if (count >= values.Length)
+            {
+                Console.WriteLine("Масив заповнений.");
+                return;
+            }
+            values[count] = price;
+            count++;
+        }
+
+        // Виводимо тільки заповнені елементи.
+        static void PrintValues(double[] values, int count)
+        {
+            if (count == 0)
+            {
+                Console.WriteLine("Масив порожній.");
+                return;
+            }
+            Console.WriteLine($"{"Номер",8}{"Ціна, грн",15}");
+            for (int i = 0; i < count; i++)
+                Console.WriteLine($"{i + 1,8}{values[i],15:F2}");
+        }
+
     }
 }
