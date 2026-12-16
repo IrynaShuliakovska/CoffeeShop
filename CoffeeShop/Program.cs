@@ -38,6 +38,11 @@ namespace CoffeeShop
                     case "5": PrintValues(values, count); break;
                     case "6": ShowStatistics(values, count); break;
                     case "7": DemonstratePassing(); break;
+                    case "8":
+                        int number = ReadInt("Введіть номер для видалення: ", int.MinValue, int.MaxValue);
+                        RemoveAt(values, ref count, number);
+                        Console.WriteLine($"Кількість записів: {count}");
+                        break;
                     case "0": running = false; break;
                     default: ShowInvalidChoice(); break;
                 }
@@ -56,6 +61,7 @@ namespace CoffeeShop
             Console.WriteLine("5 — Показати ціни");
             Console.WriteLine("6 — Показати статистику");
             Console.WriteLine("7 — Дослід передавання аргументів");
+            Console.WriteLine("8 — Видалити ціну за номером");
             Console.WriteLine("0 — Вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -246,6 +252,21 @@ namespace CoffeeShop
             Console.WriteLine($"Елемент масиву до: {sample[0]}");
             IncreaseElement(sample);
             Console.WriteLine($"Елемент масиву після: {sample[0]}");
+        }
+
+        // index — номер у таблиці, починаючи з 1.
+        static void RemoveAt(double[] values, ref int count, int index)
+        {
+            if (index < 1 || index > count)
+            {
+                Console.WriteLine("Неправильний номер.");
+                return;
+            }
+            for (int i = index - 1; i < count - 1; i++)
+                values[i] = values[i + 1];
+            count--;
+            values[count] = 0;
+            Console.WriteLine("Ціну видалено.");
         }
 
     }
