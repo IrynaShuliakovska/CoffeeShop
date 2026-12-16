@@ -36,6 +36,8 @@ namespace CoffeeShop
                         Console.WriteLine($"Кількість записів: {count}");
                         break;
                     case "5": PrintValues(values, count); break;
+                    case "6": ShowStatistics(values, count); break;
+                    case "7": DemonstratePassing(); break;
                     case "0": running = false; break;
                     default: ShowInvalidChoice(); break;
                 }
@@ -52,6 +54,8 @@ namespace CoffeeShop
             Console.WriteLine("3 — Таблиця продажів");
             Console.WriteLine("4 — Додати ціну напою");
             Console.WriteLine("5 — Показати ціни");
+            Console.WriteLine("6 — Показати статистику");
+            Console.WriteLine("7 — Дослід передавання аргументів");
             Console.WriteLine("0 — Вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -189,6 +193,59 @@ namespace CoffeeShop
             Console.WriteLine($"{"Номер",8}{"Ціна, грн",15}");
             for (int i = 0; i < count; i++)
                 Console.WriteLine($"{i + 1,8}{values[i],15:F2}");
+        }
+
+        // Повертаємо максимум і його номер через out.
+        static void FindMax(double[] values, int count,
+            out double max, out int number)
+        {
+            max = 0;
+            number = 0;
+            if (count == 0) return;
+            max = values[0];
+            number = 1;
+            for (int i = 1; i < count; i++)
+            {
+                if (values[i] > max)
+                {
+                    max = values[i];
+                    number = i + 1;
+                }
+            }
+        }
+
+        static void ShowStatistics(double[] values, int count)
+        {
+            if (count == 0)
+            {
+                Console.WriteLine("Масив порожній.");
+                return;
+            }
+            FindMax(values, count, out double max, out int number);
+            Console.WriteLine($"Найбільша ціна: {max:F2} грн, номер: {number}");
+        }
+
+        static void IncreaseNumber(int value)
+        {
+            value += 100;
+        }
+
+        static void IncreaseElement(int[] values)
+        {
+            values[0] += 100;
+        }
+
+        // Окремий дослід не змінює основний масив цін.
+        static void DemonstratePassing()
+        {
+            int price = 50;
+            int[] sample = { 50, 70, 90 };
+            Console.WriteLine($"Число до: {price}");
+            IncreaseNumber(price);
+            Console.WriteLine($"Число після: {price}");
+            Console.WriteLine($"Елемент масиву до: {sample[0]}");
+            IncreaseElement(sample);
+            Console.WriteLine($"Елемент масиву після: {sample[0]}");
         }
 
     }
