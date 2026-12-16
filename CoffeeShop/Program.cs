@@ -36,7 +36,7 @@ namespace CoffeeShop
                         break;
 
                     case "3":
-                        Console.WriteLine("Поки не зроблено.");
+                        ShowSalesTable();
                         break;
 
                     case "0":
@@ -93,6 +93,46 @@ namespace CoffeeShop
             {
                 double y = x * price;
                 Console.WriteLine($"{x,12:F2}{y,15:F2}");
+            }
+        }
+
+        // Таблиця продажів напоїв
+        static void ShowSalesTable()
+        {
+            int rows = 3;
+            int cols = 5;
+
+            string[] drinks = { "Еспресо", "Капучино", "Лате" };
+
+            Console.WriteLine("Таблиця продажів напоїв");
+            Console.Write($"{"Напій",-14}");
+
+            // Заголовки стовпців
+            for (int col = 1; col <= cols; col++)
+            {
+                Console.Write($"{"День " + col,9}");
+            }
+
+            Console.WriteLine($"{"Разом",9}");
+            Console.WriteLine(new string('-', 14 + (cols + 1) * 9));
+
+            // Зовнішній цикл — напої
+            for (int row = 0; row < rows; row++)
+            {
+                int rowTotal = 0;
+
+                Console.Write($"{drinks[row],-14}");
+
+                // Внутрішній цикл — дні
+                for (int col = 1; col <= cols; col++)
+                {
+                    int sales = (row + 1) * 3 + col * 2;
+
+                    Console.Write($"{sales,9}");
+                    rowTotal += sales;
+                }
+
+                Console.WriteLine($"{rowTotal,9}");
             }
         }
 
