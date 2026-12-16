@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Text;
+using System.Globalization;
 
 namespace CoffeeShop
 {
@@ -45,7 +46,7 @@ namespace CoffeeShop
                         break;
 
                     default:
-                        Console.WriteLine("Немає такого пункту.");
+                        Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
                         break;
                 }
 
@@ -82,32 +83,80 @@ namespace CoffeeShop
         {
             double from = 0.1;
             double to = 0.5;
-            double step = 0.05;
             double price = 200;
 
-            Console.WriteLine("Таблиця вартості напою");
+            Console.Write("Введіть крок об'єму (наприклад, 0,05): ");
+
+            string input = Console.ReadLine() ?? "";
+            input = input.Replace(',', '.');
+
+            // Перевірка правильності кроку
+            if (!double.TryParse(input, NumberStyles.Float,
+                CultureInfo.InvariantCulture, out double step)
+                || double.IsNaN(step)
+                || step < 0.001 || step > 0.05)
+            {
+                Console.WriteLine("Помилка! Крок має бути від 0,001 до 0,05.");
+                return;
+            }
+
+            Console.WriteLine("\nТаблиця вартості напою");
             Console.WriteLine($"{"Об'єм, л",12}{"Ціна, грн",15}");
             Console.WriteLine(new string('-', 27));
 
+            // Обчислення вартості залежно від об'єму
             for (double x = from; x <= to + 1e-9; x += step)
             {
                 double y = x * price;
-                Console.WriteLine($"{x,12:F2}{y,15:F2}");
+                Console.WriteLine($"{x,12:F3}{y,15:F2}");
             }
         }
 
-        // Таблиця продажів напоїв
+        // Таблиця продажів напоїв за днями
         static void ShowSalesTable()
         {
-            int rows = 3;
-            int cols = 5;
+            string[] drinks =
+            {
+                "Еспресо",
+                "Капучино",
+                "Лате",
+                "Американо",
+                "Мокачино",
+                "Раф",
+                "Флет-вайт",
+                "Какао",
+                "Чай",
+                "Матча"
+            };
 
-            string[] drinks = { "Еспресо", "Капучино", "Лате" };
+            Console.Write("Введіть кількість напоїв (1-10): ");
 
-            Console.WriteLine("Таблиця продажів напоїв");
+            // Перевірка кількості рядків
+            if (!int.TryParse(Console.ReadLine(), out int rows)
+                || rows <= 0 || rows > 10)
+            {
+                Console.WriteLine("Помилка! Введіть число від 1 до 10.");
+                return;
+            }
+
+            Console.Write("Введіть кількість днів (1-7): ");
+
+            // Перевірка кількості стовпців
+            if (!int.TryParse(Console.ReadLine(), out int cols)
+                || cols <= 0 || cols > 7)
+            {
+                Console.WriteLine("Помилка! Введіть число від 1 до 7.");
+                return;
+            }
+
+            // Масив підсумків стовпців
+            int[] columnTotals = new int[7];
+            int grandTotal = 0;
+
+            Console.WriteLine("\nТаблиця продажів напоїв");
             Console.Write($"{"Напій",-14}");
 
-            // Заголовки стовпців
+            // Виведення заголовків стовпців
             for (int col = 1; col <= cols; col++)
             {
                 Console.Write($"{"День " + col,9}");
@@ -126,14 +175,31 @@ namespace CoffeeShop
                 // Внутрішній цикл — дні
                 for (int col = 1; col <= cols; col++)
                 {
+                    // Умовна кількість продажів
                     int sales = (row + 1) * 3 + col * 2;
 
                     Console.Write($"{sales,9}");
+
+                    // Накопичення підсумків
                     rowTotal += sales;
+                    columnTotals[col - 1] += sales;
                 }
 
                 Console.WriteLine($"{rowTotal,9}");
+                grandTotal += rowTotal;
             }
+
+            // Виведення підсумкового рядка
+            Console.WriteLine(new string('-', 14 + (cols + 1) * 9));
+            Console.Write($"{"Разом",-14}");
+
+            for (int col = 0; col < cols; col++)
+            {
+                Console.Write($"{columnTotals[col],9}");
+            }
+
+            // Загальний підсумок
+            Console.WriteLine($"{grandTotal,9}");
         }
 
         // Пауза та очищення екрана
