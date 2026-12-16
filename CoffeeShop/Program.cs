@@ -34,6 +34,7 @@ namespace CoffeeShop
                 {
                     case "1": PrintDrinks(); break;
                     case "2": AddDrink(); break;
+                    case "3": FillSamples(); break;
                     case "9": ShowAbout(); break;
                     case "10":
                         double step = ReadDouble("Введіть крок об'єму (0,001–0,05): ", 0.001, 0.05);
@@ -70,6 +71,7 @@ namespace CoffeeShop
             Console.WriteLine("=== Кав'ярня ===");
             Console.WriteLine("1 — Показати всі напої");
             Console.WriteLine("2 — Додати напій");
+            Console.WriteLine("3 — Заповнити тестовими напоями");
             Console.WriteLine("9 — Довідка");
             Console.WriteLine("10 — Таблиця вартості напою");
             Console.WriteLine("11 — Таблиця продажів");
@@ -358,6 +360,20 @@ namespace CoffeeShop
                 Console.WriteLine($"{ids[i],4} {names[i],-20} {volumes[i],7:F1} {prices[i],10:F2} {costs[i],10:F2} {sales[i],8} {mark,5} {categories[i],5}");
             }
             Console.WriteLine($"Записів: {count}.");
+        }
+        static void FillSamples()
+        {
+            if (Capacity - count < 6)
+            {
+                Console.WriteLine("Недостатньо місця для 6 записів.");
+                return;
+            }
+            StoreDrink("Еспресо", 40, 45, 15, 20, true, 1);
+            StoreDrink("Капучино", 250, 65, 25, 35, true, 1);
+            StoreDrink("Лате", 300, 75, 30, 28, true, 1);
+            StoreDrink("Американо", 150, 50, 18, 15, true, 1);
+            StoreDrink("Какао", 250, 70, 28, 12, true, 2);
+            StoreDrink("Чай", 300, 40, 10, 10, true, 3);
         }
     }
 }
