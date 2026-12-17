@@ -143,6 +143,51 @@ class Program
         else WriteLine("Неправильний пункт.");
     }
 
+    static int FindIndex(int id)
+    {
+        for (int i = 0; i < count; i++)
+            if (ids[i] == id) return i;
+        return -1;
+    }
+
+    static int SelectDrink()
+    {
+        if (count == 0) { WriteLine("Сховище порожнє."); return -1; }
+
+        int i = FindIndex((int)Number("Код", 1, int.MaxValue, -1, true));
+        if (i < 0) WriteLine("Напою з таким кодом немає.");
+        return i;
+    }
+
+    static void EditDrink()
+    {
+        int i = SelectDrink();
+        if (i < 0) return;
+        InputDrink(i, true);
+        WriteLine("Запис змінено.");
+    }
+
+    // Видалення зі зсувом усіх масивів
+    static void DeleteDrink()
+    {
+        int i = SelectDrink();
+        if (i < 0) return;
+
+        if (!YesNo($"Видалити {names[i]}?"))
+        { WriteLine("Скасовано."); return; }
+
+        for (int j = i; j < count - 1; j++)
+        {
+            ids[j] = ids[j + 1]; names[j] = names[j + 1];
+            volumes[j] = volumes[j + 1]; prices[j] = prices[j + 1];
+            costs[j] = costs[j + 1]; sales[j] = sales[j + 1];
+            available[j] = available[j + 1]; categories[j] = categories[j + 1];
+        }
+
+        count--;
+        WriteLine($"Запис видалено. Залишилося: {count}");
+    }
+
     static double Margin(int i)
     {
         return prices[i] > 0 ? (prices[i] - costs[i]) / prices[i] * 100 : 0;
@@ -170,6 +215,7 @@ class Program
         {
             WriteLine("\n=== Кав'ярня ===");
             WriteLine("1 — Всі напої\n2 — Додати\n3 — Пошук");
+            WriteLine("4 — Змінити\n5 — Видалити");
             WriteLine("7 — Тестові напої\n0 — Вихід");
 
             switch (Ask("Ваш вибір: "))
@@ -180,6 +226,8 @@ class Program
                     break;
                 case "2": AddDrink(); break;
                 case "3": Search(); break;
+                case "4": EditDrink(); break;
+                case "5": DeleteDrink(); break;
                 case "7": FillSamples(); break;
                 case "0": return;
                 default: WriteLine("Неправильний пункт."); break;
