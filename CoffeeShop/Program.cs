@@ -69,14 +69,20 @@ class Program
         volumes[i] = Number("Об'єм, мл", 1, 2000, edit ? volumes[i] : -1);
         prices[i] = Number("Ціна", 0, 100000, edit ? prices[i] : -1);
         costs[i] = Number("Собівартість", 0, 100000, edit ? costs[i] : -1);
-        sales[i] = (int)Number("Продажі", 0, 100000, edit ? sales[i] : -1, true);
+        sales[i] = (int)Number("Продажі", 0, 100000,
+            edit ? sales[i] : -1, true);
         available[i] = YesNo("Є в меню", edit ? (available[i] ? "так" : "ні") : "");
-        categories[i] = (int)Number("Категорія", 1, 100, edit ? categories[i] : -1, true);
+        categories[i] = (int)Number("Категорія", 1, 100,
+            edit ? categories[i] : -1, true);
     }
 
     static void AddDrink()
     {
-        if (count == Capacity) { WriteLine("Сховище заповнене."); return; }
+        if (count == Capacity)
+        {
+            WriteLine("Сховище заповнене.");
+            return;
+        }
         InputDrink(count, false);
         ids[count++] = nextId++;
         WriteLine("Напій додано.");
@@ -84,14 +90,23 @@ class Program
 
     static void Sample(string n, double v, double p, double c, int s, int cat)
     {
-        ids[count] = nextId++; names[count] = n; volumes[count] = v;
-        prices[count] = p; costs[count] = c; sales[count] = s;
-        available[count] = true; categories[count++] = cat;
+        ids[count] = nextId++;
+        names[count] = n;
+        volumes[count] = v;
+        prices[count] = p;
+        costs[count] = c;
+        sales[count] = s;
+        available[count] = true;
+        categories[count++] = cat;
     }
 
     static void FillSamples()
     {
-        if (Capacity - count < 6) { WriteLine("Недостатньо місця."); return; }
+        if (Capacity - count < 6)
+        {
+            WriteLine("Недостатньо місця.");
+            return;
+        }
 
         Sample("Еспресо", 40, 45, 15, 20, 1);
         Sample("Капучино", 250, 65, 25, 35, 1);
@@ -105,6 +120,7 @@ class Program
     static void ShowList(string query = "", double from = 0, double to = 100000)
     {
         int found = 0;
+
         for (int i = 0; i < count; i++)
         {
             if (!names[i].Contains(query) || prices[i] < from || prices[i] > to)
@@ -119,6 +135,7 @@ class Program
                 $"{(available[i] ? "так" : "ні"),5} {categories[i],5}");
             found++;
         }
+
         WriteLine(found == 0 ? "Нічого не знайдено." : $"Знайдено: {found}");
     }
 
@@ -137,10 +154,16 @@ class Program
             double from = Number("Ціна від", 0, 100000);
             double to = Number("Ціна до", 0, 100000);
 
-            if (from > to) WriteLine("Нижня межа більша за верхню.");
+            if (from > to)
+                WriteLine("Нижня межа більша за верхню.");
             else ShowList("", from, to);
         }
         else WriteLine("Неправильний пункт.");
+    }
+
+    static double Margin(int i)
+    {
+        return prices[i] > 0 ? (prices[i] - costs[i]) / prices[i] * 100 : 0;
     }
 
     static int FindIndex(int id)
@@ -152,9 +175,14 @@ class Program
 
     static int SelectDrink()
     {
-        if (count == 0) { WriteLine("Сховище порожнє."); return -1; }
+        if (count == 0)
+        {
+            WriteLine("Сховище порожнє.");
+            return -1;
+        }
 
         int i = FindIndex((int)Number("Код", 1, int.MaxValue, -1, true));
+
         if (i < 0) WriteLine("Напою з таким кодом немає.");
         return i;
     }
@@ -163,47 +191,100 @@ class Program
     {
         int i = SelectDrink();
         if (i < 0) return;
+
         InputDrink(i, true);
         WriteLine("Запис змінено.");
     }
 
-    // Видалення зі зсувом усіх масивів
     static void DeleteDrink()
     {
         int i = SelectDrink();
         if (i < 0) return;
 
         if (!YesNo($"Видалити {names[i]}?"))
-        { WriteLine("Скасовано."); return; }
+        {
+            WriteLine("Скасовано.");
+            return;
+        }
 
         for (int j = i; j < count - 1; j++)
         {
-            ids[j] = ids[j + 1]; names[j] = names[j + 1];
-            volumes[j] = volumes[j + 1]; prices[j] = prices[j + 1];
-            costs[j] = costs[j + 1]; sales[j] = sales[j + 1];
-            available[j] = available[j + 1]; categories[j] = categories[j + 1];
+            ids[j] = ids[j + 1];
+            names[j] = names[j + 1];
+            volumes[j] = volumes[j + 1];
+            prices[j] = prices[j + 1];
+            costs[j] = costs[j + 1];
+            sales[j] = sales[j + 1];
+            available[j] = available[j + 1];
+            categories[j] = categories[j + 1];
         }
 
         count--;
         WriteLine($"Запис видалено. Залишилося: {count}");
     }
 
-    static double Margin(int i)
+    // Підсумкові розрахунки за один прохід
+    static void CalculateSummary(out int n, out double min, out int minId,
+        out double max, out int maxId, out double avg,
+        out double[] margins, out int top)
     {
-        return prices[i] > 0 ? (prices[i] - costs[i]) / prices[i] * 100 : 0;
+        n = count;
+        min = max = avg = 0;
+        minId = maxId = 0;
+        margins = new double[Capacity];
+        top = -1;
+
+        if (count == 0) return;
+
+        min = max = prices[0];
+        minId = maxId = ids[0];
+        top = 0;
+        double total = 0;
+
+        for (int i = 0; i < count; i++)
+        {
+            total += prices[i];
+
+            if (prices[i] < min)
+            {
+                min = prices[i];
+                minId = ids[i];
+            }
+
+            if (prices[i] > max)
+            {
+                max = prices[i];
+                maxId = ids[i];
+            }
+
+            margins[i] = Margin(i);
+            if (sales[i] > sales[top]) top = i;
+        }
+
+        avg = total / count;
     }
 
     static void Summary()
     {
-        if (count == 0) { WriteLine("Сховище порожнє."); return; }
+        CalculateSummary(out int n, out double min, out int minId,
+            out double max, out int maxId, out double avg,
+            out double[] margins, out int top);
 
-        int top = 0;
-        for (int i = 0; i < count; i++)
+        if (n == 0)
         {
-            WriteLine(names[i] + ": " +
-                (prices[i] == 0 ? "маржа не визначена" : $"{Margin(i):F2}%"));
-            if (sales[i] > sales[top]) top = i;
+            WriteLine("Сховище порожнє.");
+            return;
         }
+
+        WriteLine($"Записів: {n}");
+        WriteLine($"Мінімум: {min:F2} грн, код {minId}");
+        WriteLine($"Максимум: {max:F2} грн, код {maxId}");
+        WriteLine($"Середня ціна: {avg:F2} грн");
+
+        for (int i = 0; i < n; i++)
+            WriteLine(names[i] + ": " +
+                (prices[i] == 0 ? "маржа не визначена" : $"{margins[i]:F2}%"));
+
         WriteLine($"Топ продажів: {names[top]} — {sales[top]} шт.");
     }
 
@@ -214,9 +295,7 @@ class Program
         while (true)
         {
             WriteLine("\n=== Кав'ярня ===");
-            WriteLine("1 — Всі напої\n2 — Додати\n3 — Пошук");
-            WriteLine("4 — Змінити\n5 — Видалити");
-            WriteLine("7 — Тестові напої\n0 — Вихід");
+            WriteLine("1 — Всі напої\n2 — Додати\n3 — Пошук\n4 — Змінити\n5 — Видалити\n6 — Підсумки\n7 — Тестові напої\n0 — Вихід");
 
             switch (Ask("Ваш вибір: "))
             {
@@ -228,6 +307,7 @@ class Program
                 case "3": Search(); break;
                 case "4": EditDrink(); break;
                 case "5": DeleteDrink(); break;
+                case "6": Summary(); break;
                 case "7": FillSamples(); break;
                 case "0": return;
                 default: WriteLine("Неправильний пункт."); break;
