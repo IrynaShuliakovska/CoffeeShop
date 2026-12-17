@@ -286,6 +286,34 @@ class Program
         }
     }
 
+    // Побудова двовимірного масиву
+    static int[,] BuildGrid()
+    {
+        int[,] grid = new int[catCount, 2];
+        for (int k = 0; k < count; k++)
+        {
+            int row = CategoryIndex(categories[k]);
+            int col = available[k] ? 0 : 1;
+            if (row >= 0) grid[row, col]++;
+        }
+        return grid;
+    }
+
+    static void ShowGrid()
+    {
+        if (catCount == 0) { WriteLine("Довідник порожній."); return; }
+        if (count == 0) { WriteLine("Сховище порожнє."); return; }
+        int[,] grid = BuildGrid();
+        WriteLine($"{"Категорія",-20}{"В меню",12}{"Не в меню",12}");
+        for (int i = 0; i < grid.GetLength(0); i++)
+        {
+            Write($"{catNames[i],-20}");
+            for (int j = 0; j < grid.GetLength(1); j++)
+                Write($"{grid[i, j],12}");
+            WriteLine();
+        }
+    }
+
     static void Main()
     {
         OutputEncoding = InputEncoding = Encoding.UTF8;
@@ -300,7 +328,7 @@ class Program
                 case "3": Search(); break;
                 case "4": EditDrink(); break;
                 case "5": DeleteDrink(); break;
-                case "6": WriteLine("Зведена таблиця ще не реалізована."); break;
+                case "6": ShowGrid(); break;
                 case "7": FillSamples(); break;
                 case "8": Summary(); break;
                 case "9": DirectoryMenu(); break;
