@@ -286,32 +286,64 @@ class Program
         }
     }
 
-    // Побудова двовимірного масиву
-    static int[,] BuildGrid()
+    // Один метод для обох режимів
+    static int[,] BuildGrid(bool sumSales)
     {
         int[,] grid = new int[catCount, 2];
         for (int k = 0; k < count; k++)
         {
             int row = CategoryIndex(categories[k]);
             int col = available[k] ? 0 : 1;
-            if (row >= 0) grid[row, col]++;
+            if (row >= 0) grid[row, col] += sumSales ? sales[k] : 1;
         }
         return grid;
     }
 
+    // Виведення таблиці та перевірка підсумків
     static void ShowGrid()
     {
         if (catCount == 0) { WriteLine("Довідник порожній."); return; }
         if (count == 0) { WriteLine("Сховище порожнє."); return; }
-        int[,] grid = BuildGrid();
-        WriteLine($"{"Категорія",-20}{"В меню",12}{"Не в меню",12}");
+
+        string mode = Ask("1 — Кількість, 2 — Сума продажів: ");
+        if (mode != "1" && mode != "2")
+        { WriteLine("Неправильний пункт."); return; }
+
+        int[,] grid = BuildGrid(mode == "2");
+        int cols = grid.GetLength(1);
+        int[] colTotals = new int[cols];
+        int grandTotal = 0;
+
+        WriteLine($"{"Категорія",-20}{"В меню",12}{"Не в меню",12}{"Разом",12}");
+
         for (int i = 0; i < grid.GetLength(0); i++)
         {
+            int rowTotal = 0;
             Write($"{catNames[i],-20}");
-            for (int j = 0; j < grid.GetLength(1); j++)
+
+            for (int j = 0; j < cols; j++)
+            {
                 Write($"{grid[i, j],12}");
-            WriteLine();
+                rowTotal += grid[i, j];
+                colTotals[j] += grid[i, j];
+            }
+
+            WriteLine($"{rowTotal,12}");
+            grandTotal += rowTotal;
         }
+
+        int check = 0;
+        Write($"{"Разом",-20}");
+
+        for (int j = 0; j < cols; j++)
+        {
+            Write($"{colTotals[j],12}");
+            check += colTotals[j];
+        }
+
+        WriteLine($"{grandTotal,12}");
+        WriteLine($"Перевірка: {grandTotal} = {check}: " +
+            (grandTotal == check ? "так" : "ні"));
     }
 
     static void Main()
